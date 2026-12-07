@@ -1,0 +1,830 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>MES Reprocesso | Gestão de Galhos Reprocessáveis</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- Top Corporate Industrial Header -->
+    <header class="topbar" id="topbar" hidden>
+      <div class="topbar-left">
+        <div class="brand-mark" aria-hidden="true">
+          <span class="brand-dot"></span>
+          <span>MES</span>
+        </div>
+        <div class="brand-info">
+          <strong class="brand-title">Gestão de Galhos Reprocessáveis</strong>
+          <span class="brand-subtitle" id="current-profile-label">Injeção Plástica • Indústria 4.0</span>
+        </div>
+      </div>
+
+      <div class="topbar-center">
+        <div class="live-clock-pill" title="Horário do sistema e turno vigente">
+          <span class="clock-time" id="live-clock">--:--:--</span>
+          <span class="clock-sep">|</span>
+          <span class="clock-shift" id="live-shift-badge">--º Turno</span>
+        </div>
+      </div>
+
+      <div class="topbar-right" style="display:flex;align-items:center;gap:10px">
+        <span class="topbar-user-pill" id="topbar-user-badge" hidden>Matrícula: --</span>
+        <button type="button" class="btn btn-outline btn-sm" id="btn-switch-profile">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+            <circle cx="8.5" cy="7" r="4"/>
+            <polyline points="17 11 19 13 23 9"/>
+          </svg>
+          <span>Trocar Perfil</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- PROFILE SELECTION VIEW -->
+    <main id="view-profile-select" class="profile-select-screen">
+      <div class="profile-hero">
+        <div class="profile-brand-header">
+          <div class="brand-badge-lg">
+            <span class="brand-dot"></span>
+            <span>MES • INJEÇÃO PLÁSTICA</span>
+          </div>
+          <h1>Gestão de Coleta, Pesagem e Declaração de Galhos</h1>
+          <p class="hero-desc">
+            Sistema de apontamento industrial por tipo de material consolidado no turno e painel gerencial de saving e matriz de moldes.
+          </p>
+          <div class="hero-clock-bar">
+            <span id="hero-datetime">--/--/---- • --:--</span>
+            <span class="hero-shift-pill" id="hero-suggested-shift">Turno sugerido: --</span>
+          </div>
+        </div>
+
+        <!-- LOGIN POR MATRÍCULA -->
+        <div class="login-matricula-card" id="login-matricula-card">
+          <div class="login-matricula-row">
+            <div class="login-input-group">
+              <label for="login-matricula-input" class="login-label">Identificação por Matrícula</label>
+              <div class="login-input-flex">
+                <input type="text" id="login-matricula-input" class="form-control form-control-lg" placeholder="Digite sua matrícula (ex: 9001)" />
+                <button type="button" class="btn btn-primary" id="btn-login-matricula">Entrar</button>
+                <button type="button" class="btn btn-outline" id="btn-logout-matricula" hidden>Trocar Matrícula</button>
+              </div>
+            </div>
+            <div class="login-status-box" id="login-status-box">
+              <span class="login-status-badge login-status-none">Aguardando identificação por matrícula</span>
+            </div>
+          </div>
+          <div class="login-test-hints">
+            <span>Matrículas de teste (clique para preencher):</span>
+            <button type="button" class="test-mat-chip" data-mat-code="1001"><strong>1001</strong> Operador</button>
+            <button type="button" class="test-mat-chip" data-mat-code="2001"><strong>2001</strong> Qualidade</button>
+            <button type="button" class="test-mat-chip" data-mat-code="3001"><strong>3001</strong> Logística</button>
+            <button type="button" class="test-mat-chip" data-mat-code="4001"><strong>4001</strong> Moretto</button>
+            <button type="button" class="test-mat-chip" data-mat-code="9001"><strong>9001</strong> Supervisor (Total)</button>
+          </div>
+        </div>
+
+        <div class="profile-cards-grid">
+          <button type="button" class="profile-card" id="select-operator-btn">
+            <div class="profile-card-icon operator-icon">
+              <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M12 3v3"/>
+                <path d="M6 8h12l1.5 11H4.5L6 8z"/>
+                <circle cx="12" cy="14" r="3"/>
+              </svg>
+            </div>
+            <div class="profile-card-body">
+              <span class="profile-tag">CHÃO DE FÁBRICA / TABLET</span>
+              <h2>Terminal do Operador</h2>
+              <p>Pesagem rápida na balança, seleção direta dos 8 materiais reprocessáveis, desconto automático de tara e resumo do turno.</p>
+            </div>
+            <div class="profile-card-cta">
+              <span>Acessar Terminal</span>
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+                <line x1="5" y1="12" x2="19" y2="12"/>
+                <polyline points="12 5 19 12 12 19"/>
+              </svg>
+            </div>
+          </button>
+
+          <button type="button" class="profile-card" id="select-supervisor-btn">
+            <div class="profile-card-icon supervisor-icon">
+              <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <line x1="18" y1="20" x2="18" y2="10"/>
+                <line x1="12" y1="20" x2="12" y2="4"/>
+                <line x1="6" y1="20" x2="6" y2="14"/>
+              </svg>
+            </div>
+            <div class="profile-card-body">
+              <span class="profile-tag">SUPERVISÃO &amp; ENGENHARIA</span>
+              <h2>Painel do Supervisor</h2>
+              <p>KPIs de coleta (kg) e contagem de Big Bags, gráficos interativos, relatórios exportáveis, gestão de acessos e matriz de moldes.</p>
+            </div>
+            <div class="profile-card-cta">
+              <span>Acessar Painel</span>
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+                <line x1="5" y1="12" x2="19" y2="12"/>
+                <polyline points="12 5 19 12 12 19"/>
+              </svg>
+            </div>
+          </button>
+
+          <button type="button" class="profile-card" id="select-quality-btn">
+            <div class="profile-card-icon quality-icon">
+              <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
+              </svg>
+            </div>
+            <div class="profile-card-body">
+              <span class="profile-tag">QUALIDADE / LABORATÓRIO</span>
+              <h2>Módulo Qualidade</h2>
+              <p>Entrada de lotes extrusados, checklist técnico (MFI, Umidade, Inspeção Visual, Granulometria, Coloração) e poka-yoke de liberação.</p>
+            </div>
+            <div class="profile-card-cta">
+              <span>Acessar Qualidade</span>
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+                <line x1="5" y1="12" x2="19" y2="12"/>
+                <polyline points="12 5 19 12 12 19"/>
+              </svg>
+            </div>
+          </button>
+
+          <button type="button" class="profile-card" id="select-logistics-btn">
+            <div class="profile-card-icon logistics-icon">
+              <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/>
+                <line x1="12" y1="12" x2="12" y2="17"/><line x1="9" y1="14" x2="15" y2="14"/>
+              </svg>
+            </div>
+            <div class="profile-card-body">
+              <span class="profile-tag">LOGÍSTICA / ALMOXARIFADO</span>
+              <h2>Módulo Logística</h2>
+              <p>Recepção de Big Bags aprovados pelo QA, endereçamento físico (Rua/Módulo/Nível), controle de estoque e status de disponibilidade.</p>
+            </div>
+            <div class="profile-card-cta">
+              <span>Acessar Logística</span>
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+                <line x1="5" y1="12" x2="19" y2="12"/>
+                <polyline points="12 5 19 12 12 19"/>
+              </svg>
+            </div>
+          </button>
+
+          <button type="button" class="profile-card" id="select-moretto-btn">
+            <div class="profile-card-icon moretto-icon">
+              <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M3 3h18v4H3z"/><path d="M3 11h18v4H3z"/><path d="M3 19h18v2H3z"/>
+                <circle cx="8" cy="21" r="1"/><circle cx="16" cy="21" r="1"/>
+              </svg>
+            </div>
+            <div class="profile-card-body">
+              <span class="profile-tag">MORETTO / DOSAGEM</span>
+              <h2>Módulo Moretto</h2>
+              <p>Seleção de Big Bag disponível, fórmula de mistura Virgem+Extrusado (Σ=100%), dosagem com débito automático do saldo do bag.</p>
+            </div>
+            <div class="profile-card-cta">
+              <span>Acessar Moretto</span>
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+                <line x1="5" y1="12" x2="19" y2="12"/>
+                <polyline points="12 5 19 12 12 19"/>
+              </svg>
+            </div>
+          </button>
+        </div>
+
+        <footer class="profile-footer">
+          <span>Materiais reprocessáveis habilitados (8): <strong>EKS • Steel Gray • TD-10 • TD-12 • TD-17 • TD-20 • TD-30 • Locary</strong></span>
+          <span style="margin-top:4px;font-size:0.78rem;color:#888">Fluxo: Coleta → Qualidade → Logística → Moretto</span>
+        </footer>
+      </div>
+    </main>
+
+    <!-- OPERATOR TERMINAL VIEW -->
+    <main id="view-operator" class="main-container operator-view" hidden>
+      <div class="operator-layout">
+        <!-- Left/Primary Column: Weighing & Declaration Form -->
+        <section class="op-panel op-form-panel" aria-label="Registro de Pesagem e Declaração">
+          <div class="panel-header-row">
+            <div>
+              <h1 class="panel-title">Declaração de Galhos na Balança</h1>
+              <p class="panel-subtitle">Agrupamento por tipo de material (sem vínculo com injetora/molde)</p>
+            </div>
+            <span class="process-pill">FLUXO RÁPIDO</span>
+          </div>
+
+          <form id="operator-form" novalidate>
+            <!-- Step 1: Shift Selection -->
+            <div class="form-section">
+              <div class="section-label-row">
+                <span class="step-badge">1</span>
+                <span class="section-label">Identificação do Turno</span>
+                <span class="section-hint" id="op-shift-auto-hint">Detectado automaticamente pelo horário</span>
+              </div>
+              <div class="shift-grid" id="op-shift-grid" role="radiogroup" aria-label="Turno de trabalho">
+                <!-- Rendered by JS -->
+              </div>
+            </div>
+
+            <!-- Step 2: Material Selection -->
+            <div class="form-section">
+              <div class="section-label-row">
+                <span class="step-badge">2</span>
+                <span class="section-label">Tipo de Material Reprocessável</span>
+                <span class="section-hint">Somente os 7 materiais autorizados</span>
+              </div>
+              <div class="material-cards-grid" id="op-material-grid" role="radiogroup" aria-label="Tipo de material">
+                <!-- Rendered by JS -->
+              </div>
+            </div>
+
+            <!-- Step 3: Gross Weight & Tare -->
+            <div class="form-section">
+              <div class="section-label-row">
+                <span class="step-badge">3</span>
+                <span class="section-label">Pesagem e Desconto de Tara</span>
+              </div>
+
+              <div class="weighing-grid">
+                <div class="weight-input-box">
+                  <label for="op-gross-weight" class="input-label-lg">Peso Bruto (kg)</label>
+                  <div class="gross-input-wrap">
+                    <input
+                      type="text"
+                      inputmode="decimal"
+                      id="op-gross-weight"
+                      class="input-gross-lg"
+                      placeholder="0,00"
+                      autocomplete="off"
+                    />
+                    <span class="unit-badge">kg</span>
+                  </div>
+                  <div class="quick-weights-row" aria-label="Incrementos rápidos">
+                    <button type="button" class="btn-chip" data-add-weight="5">+5 kg</button>
+                    <button type="button" class="btn-chip" data-add-weight="10">+10 kg</button>
+                    <button type="button" class="btn-chip" data-add-weight="25">+25 kg</button>
+                    <button type="button" class="btn-chip btn-chip-clear" id="btn-clear-weight">Limpar</button>
+                  </div>
+                </div>
+
+                <div class="net-weight-display" id="net-weight-box">
+                  <span class="net-label">PESO LÍQUIDO A SALVAR</span>
+                  <div class="net-value-row">
+                    <strong id="op-net-weight">0,00</strong>
+                    <span class="net-unit">kg</span>
+                  </div>
+                  <div class="net-breakdown" id="op-net-breakdown">
+                    Bruto: 0,00 kg − Tara: 0,00 kg
+                  </div>
+                </div>
+              </div>
+
+              <div class="tare-selector-wrap">
+                <span class="input-label-sm">Recipiente / Tara</span>
+                <div class="tare-grid" id="op-tare-grid">
+                  <!-- Rendered by JS -->
+                </div>
+                <div class="manual-tare-box" id="op-manual-tare-box" hidden>
+                  <label for="op-manual-tare" class="input-label-sm">Informar Tara Manual (kg)</label>
+                  <div class="manual-tare-input-wrap">
+                    <input
+                      type="text"
+                      inputmode="decimal"
+                      id="op-manual-tare"
+                      class="input-tare-manual"
+                      placeholder="Ex: 3,20"
+                      autocomplete="off"
+                    />
+                    <span class="unit-badge-sm">kg</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Step 4: Optional Observation -->
+            <div class="form-section">
+              <div class="section-label-row">
+                <span class="step-badge step-badge-muted">4</span>
+                <span class="section-label">Observação <span class="optional-tag">(Opcional)</span></span>
+              </div>
+              <div class="obs-tags-row" id="op-obs-tags">
+                <!-- Rendered by JS -->
+              </div>
+              <textarea
+                id="op-observation"
+                class="obs-textarea"
+                rows="2"
+                maxlength="240"
+                placeholder="Toque nas tags acima ou digite uma ocorrência (ex: galho úmido, troca de lote...)"
+              ></textarea>
+            </div>
+
+            <!-- Submit Button -->
+            <div class="op-submit-area">
+              <button type="submit" class="btn btn-primary btn-xl btn-block" id="btn-submit-weighing">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+                  <polyline points="20 6 9 17 4 12"/>
+                </svg>
+                <span id="btn-submit-text">CONFIRMAR E REGISTRAR PESAGEM</span>
+              </button>
+            </div>
+          </form>
+        </section>
+
+        <!-- Right/Bottom Column: Current Shift Summary & Recent Entries -->
+        <aside class="op-panel op-summary-panel" aria-label="Resumo do Turno Atual">
+          <div class="panel-header-row">
+            <div>
+              <h2 class="panel-title-sm">Resumo do Turno Atual</h2>
+              <p class="panel-subtitle" id="op-summary-shift-label">1º Turno • Hoje</p>
+            </div>
+            <div class="shift-total-pill">
+              <span class="shift-total-caption">TOTAL TURNO</span>
+              <strong id="op-shift-total-kg">0,00 kg</strong>
+            </div>
+          </div>
+
+          <!-- Accumulated by material -->
+          <div class="shift-materials-summary" id="op-shift-materials-list">
+            <!-- Rendered by JS -->
+          </div>
+
+          <div class="divider-line"></div>
+
+          <div class="recent-header-row">
+            <h3>Últimos Lançamentos do Turno</h3>
+            <span class="undo-policy-hint" title="Lançamentos podem ser desfeitos em até 10 minutos para correção de digitação">
+              Desfazer: até 10 min
+            </span>
+          </div>
+
+          <div class="recent-entries-list" id="op-recent-entries">
+            <!-- Rendered by JS -->
+          </div>
+        </aside>
+      </div>
+    </main>
+
+    <!-- SUPERVISOR / ENGINEERING VIEW -->
+    <main id="view-supervisor" class="main-container supervisor-view" hidden>
+      <!-- Supervisor Navigation Tabs -->
+      <div class="sup-tabs-bar">
+        <div class="sup-tabs" role="tablist">
+          <button type="button" class="sup-tab active" role="tab" aria-selected="true" data-sup-tab="dashboard">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <rect x="3" y="3" width="7" height="7"/>
+              <rect x="14" y="3" width="7" height="7"/>
+              <rect x="14" y="14" width="7" height="7"/>
+              <rect x="3" y="14" width="7" height="7"/>
+            </svg>
+            <span>Dashboard Gerencial</span>
+          </button>
+          <button type="button" class="sup-tab" role="tab" aria-selected="false" data-sup-tab="reports">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+              <polyline points="14 2 14 8 20 8"/>
+              <line x1="8" y1="13" x2="16" y2="13"/>
+              <line x1="8" y1="17" x2="16" y2="17"/>
+            </svg>
+            <span>Relatórios &amp; Exportação</span>
+          </button>
+          <button type="button" class="sup-tab" role="tab" aria-selected="false" data-sup-tab="params">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <circle cx="12" cy="12" r="3"/>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+            </svg>
+            <span>Parâmetros &amp; Matriz de Moldes</span>
+          </button>
+          <button type="button" class="sup-tab" role="tab" aria-selected="false" data-sup-tab="trace">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+            </svg>
+            <span>Rastreabilidade &amp; Histórico</span>
+          </button>
+        </div>
+
+        <div class="sup-tabs-actions">
+          <button type="button" class="btn btn-outline btn-sm" id="btn-reset-demo" title="Restaura os dados de demonstração dos últimos 7 dias">
+            Restaurar Demo
+          </button>
+        </div>
+      </div>
+
+      <!-- TAB 1: DASHBOARD GERENCIAL -->
+      <section id="sup-tab-dashboard" class="sup-tab-panel">
+        <!-- Global Filters -->
+        <div class="card filter-bar">
+          <div class="filter-group">
+            <label for="filter-period">Período</label>
+            <select id="filter-period" class="form-control">
+              <option value="today">Hoje</option>
+              <option value="7d" selected>Últimos 7 dias</option>
+              <option value="month">Mês Atual</option>
+              <option value="custom">Período Customizado</option>
+            </select>
+          </div>
+
+          <div class="filter-group filter-custom-dates" id="filter-custom-dates" hidden>
+            <label for="filter-date-start">De / Até</label>
+            <div class="custom-date-inputs">
+              <input type="date" id="filter-date-start" class="form-control" />
+              <input type="date" id="filter-date-end" class="form-control" />
+            </div>
+          </div>
+
+          <div class="filter-group">
+            <label for="filter-shift">Turno</label>
+            <select id="filter-shift" class="form-control">
+              <option value="all">Todos os Turnos</option>
+              <option value="1º Turno">1º Turno</option>
+              <option value="2º Turno">2º Turno</option>
+              <option value="3º Turno">3º Turno</option>
+            </select>
+          </div>
+
+          <div class="filter-group">
+            <label for="filter-material">Tipo de Material</label>
+            <select id="filter-material" class="form-control">
+              <option value="all">Todos os Materiais</option>
+              <!-- Populated by JS -->
+            </select>
+          </div>
+
+          <div class="filter-group filter-toggle-wrap">
+            <label class="toggle-chip" for="filter-only-obs">
+              <input type="checkbox" id="filter-only-obs" />
+              <span>Apenas registros com observação</span>
+              <span class="obs-count-pill" id="filter-obs-count">0</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- 4 Top KPIs -->
+        <div class="kpi-grid">
+          <article class="kpi-card kpi-primary">
+            <div class="kpi-head">
+              <span class="kpi-label">Peso Líquido Total Recuperado</span>
+              <span class="kpi-badge-red">REPROCESSO</span>
+            </div>
+            <div class="kpi-value" id="kpi-total-kg">0,00 kg</div>
+            <div class="kpi-foot" id="kpi-total-count">0 lançamentos no período</div>
+          </article>
+
+          <article class="kpi-card">
+            <div class="kpi-head">
+              <span class="kpi-label">Big Bags (Qualidade)</span>
+              <span class="kpi-badge-green">BAGS</span>
+            </div>
+            <div class="kpi-value" id="kpi-total-bags">0</div>
+            <div class="kpi-foot" id="kpi-bags-breakdown">0 aprovados • 0 reprovados • 0 bloqueados</div>
+          </article>
+
+          <article class="kpi-card">
+            <div class="kpi-head">
+              <span class="kpi-label">Material Líder em Coleta</span>
+              <span class="kpi-badge-neutral">TOP 1</span>
+            </div>
+            <div class="kpi-value" id="kpi-leader-material">--</div>
+            <div class="kpi-foot" id="kpi-leader-detail">0,00 kg (0,0% do total)</div>
+          </article>
+
+          <article class="kpi-card">
+            <div class="kpi-head">
+              <span class="kpi-label">Comparativo de Coleta por Turno</span>
+              <span class="kpi-badge-neutral">TURNOS</span>
+            </div>
+            <div class="kpi-shift-bars" id="kpi-shift-comparison">
+              <!-- Rendered by JS -->
+            </div>
+          </article>
+        </div>
+
+        <!-- Interactive Charts -->
+        <div class="charts-grid">
+          <!-- Stacked Bar Chart: Turno x 8 Materiais -->
+          <article class="card chart-card">
+            <div class="card-header-flex">
+              <div>
+                <h3>Peso Coletado por Turno e Material (kg)</h3>
+                <p>Barras empilhadas pelos 8 tipos de galhos reprocessáveis</p>
+              </div>
+            </div>
+            <div id="chart-shift-stacked" class="chart-container"></div>
+          </article>
+
+          <!-- Material Share Donut / Breakdown -->
+          <article class="card chart-card">
+            <div class="card-header-flex">
+              <div>
+                <h3>Participação por Tipo de Material</h3>
+                <p>Volume recuperado (kg) e participação percentual (%)</p>
+              </div>
+            </div>
+            <div id="chart-material-share" class="chart-container"></div>
+          </article>
+
+          <!-- Daily Evolution Chart -->
+          <article class="card chart-card chart-card-wide">
+            <div class="card-header-flex">
+              <div>
+                <h3>Evolução Diária: Peso Recuperado (kg)</h3>
+                <p>Acompanhamento dia a dia no período selecionado</p>
+              </div>
+              <div class="chart-inline-legend">
+                <span class="legend-item"><i class="swatch swatch-saving"></i> Peso Líquido (kg)</span>
+              </div>
+            </div>
+            <div id="chart-daily-evolution" class="chart-container chart-container-tall"></div>
+          </article>
+        </div>
+
+        <!-- Full History Table + Export -->
+        <article class="card table-card">
+          <div class="card-header-flex table-toolbar">
+            <div>
+              <h3>Histórico Completo de Lançamentos</h3>
+              <p id="history-table-subtitle">Exibindo 0 registros filtrados</p>
+            </div>
+            <div class="table-actions">
+              <input type="search" id="history-search" class="form-control search-input-sm" placeholder="Buscar material ou observação..." />
+              <button type="button" class="btn btn-outline btn-sm" id="btn-export-csv">
+                Exportar CSV
+              </button>
+              <button type="button" class="btn btn-primary btn-sm" id="btn-export-xlsx">
+                Exportar Excel (.xlsx)
+              </button>
+            </div>
+          </div>
+
+          <div class="table-responsive">
+            <table class="data-table" id="history-table">
+              <thead>
+                <tr>
+                  <th>Data / Hora</th>
+                  <th>Turno</th>
+                  <th>Material</th>
+                  <th class="num-col">Peso Bruto</th>
+                  <th class="num-col">Tara</th>
+                  <th class="num-col">Peso Líquido</th>
+                  <th>Observação</th>
+                </tr>
+              </thead>
+              <tbody id="history-table-body">
+                <!-- Rendered by JS -->
+              </tbody>
+            </table>
+          </div>
+        </article>
+      </section>
+
+      <!-- TAB 2: RELATÓRIOS & EXPORTAÇÃO DE PLANILHAS -->
+      <section id="sup-tab-reports" class="sup-tab-panel" hidden>
+        <article class="card reports-header-card">
+          <div class="card-header-flex">
+            <div>
+              <h2>Gerador de Planilhas por Dia, Semana e Mês</h2>
+              <p>Consolide automaticamente os galhos coletados (kg) por período e exporte para Excel (.xlsx) ou CSV.</p>
+            </div>
+            <div class="reports-export-actions">
+              <button type="button" class="btn btn-outline btn-sm" id="btn-rep-export-csv">
+                Exportar Visão Atual (.csv)
+              </button>
+              <button type="button" class="btn btn-outline btn-sm" id="btn-rep-export-xlsx">
+                Exportar Visão Atual (.xlsx)
+              </button>
+              <button type="button" class="btn btn-primary btn-sm" id="btn-rep-export-workbook">
+                Exportar Pacote Completo (.xlsx Multi-Abas)
+              </button>
+            </div>
+          </div>
+
+          <!-- Filters for Report -->
+          <div class="filter-bar report-filter-inner">
+            <div class="filter-group">
+              <label for="rep-filter-period">Período</label>
+              <select id="rep-filter-period" class="form-control">
+                <option value="today">Hoje</option>
+                <option value="7d">Últimos 7 dias</option>
+                <option value="30d" selected>Últimos 30 dias</option>
+                <option value="month">Mês Atual</option>
+                <option value="all">Todo o Histórico</option>
+                <option value="custom">Período Customizado</option>
+              </select>
+            </div>
+
+            <div class="filter-group filter-custom-dates" id="rep-filter-custom-dates" hidden>
+              <label for="rep-filter-date-start">De / Até</label>
+              <div class="custom-date-inputs">
+                <input type="date" id="rep-filter-date-start" class="form-control" />
+                <input type="date" id="rep-filter-date-end" class="form-control" />
+              </div>
+            </div>
+
+            <div class="filter-group">
+              <label for="rep-filter-shift">Turno</label>
+              <select id="rep-filter-shift" class="form-control">
+                <option value="all">Todos os Turnos</option>
+                <option value="1º Turno">1º Turno</option>
+                <option value="2º Turno">2º Turno</option>
+                <option value="3º Turno">3º Turno</option>
+              </select>
+            </div>
+
+            <div class="filter-group">
+              <label for="rep-filter-material">Tipo de Material</label>
+              <select id="rep-filter-material" class="form-control">
+                <option value="all">Todos os Materiais</option>
+              </select>
+            </div>
+
+            <div class="filter-group filter-toggle-wrap">
+              <label class="toggle-chip" for="rep-filter-only-obs">
+                <input type="checkbox" id="rep-filter-only-obs" />
+                <span>Apenas com observação</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- Granularity Selector -->
+          <div class="report-granularity-bar" role="group" aria-label="Agrupamento da planilha">
+            <button type="button" class="granularity-btn active" data-rep-view="daily">Por Dia (Diário)</button>
+            <button type="button" class="granularity-btn" data-rep-view="weekly">Por Semana (Semanal)</button>
+            <button type="button" class="granularity-btn" data-rep-view="monthly">Por Mês (Mensal)</button>
+            <button type="button" class="granularity-btn" data-rep-view="detailed">Lançamentos Detalhados</button>
+          </div>
+
+          <!-- Report Summary KPIs -->
+          <div class="molds-kpi-grid report-summary-strip">
+            <div class="mold-stat-card">
+              <span class="mold-stat-label" id="rep-stat-rows-label">Dias no Relatório</span>
+              <strong class="mold-stat-val" id="rep-stat-rows">0</strong>
+            </div>
+            <div class="mold-stat-card">
+              <span class="mold-stat-label">Qtd. de Pesagens</span>
+              <strong class="mold-stat-val" id="rep-stat-count">0</strong>
+            </div>
+            <div class="mold-stat-card">
+              <span class="mold-stat-label">Peso Líquido Total</span>
+              <strong class="mold-stat-val" id="rep-stat-kg">0,00 kg</strong>
+            </div>
+            <div class="mold-stat-card mold-stat-yes">
+              <span class="mold-stat-label">Bags Aprovados (QA)</span>
+              <strong class="mold-stat-val" id="rep-stat-bags">0</strong>
+            </div>
+          </div>
+        </article>
+
+        <!-- Preview Table -->
+        <article class="card table-card">
+          <div class="card-header-flex">
+            <div>
+              <h3>Pré-visualização da Planilha</h3>
+              <p id="rep-preview-subtitle">Exibindo consolidado por dia</p>
+            </div>
+          </div>
+          <div class="table-responsive">
+            <table class="data-table" id="rep-preview-table">
+              <thead id="rep-preview-head"></thead>
+              <tbody id="rep-preview-body"></tbody>
+            </table>
+          </div>
+        </article>
+      </section>
+
+      <!-- TAB 3: PARÂMETROS, ACESSOS & MATRIZ DE MOLDES -->
+      <section id="sup-tab-params" class="sup-tab-panel" hidden>
+        <!-- Section 1: Access Management by Matrícula -->
+        <article class="card params-card" id="access-mgmt-section">
+          <!-- Rendered by supervisor.js -->
+        </article>
+
+        <!-- Section 2: Mold Reference Matrix -->
+        <article class="card molds-card">
+          <div class="card-header-flex">
+            <div>
+              <h2>2. Base de Referência de Moldes (Planilha Mestre)</h2>
+              <p>Colunas esperadas: <code>N_PSMM</code>, <code>Codigo_Peca</code>, <code>Descricao_Molde</code>, <code>Codigo_Material</code>, <code>Tipo_Galho</code>, <code>Reprocessavel</code></p>
+            </div>
+            <div class="molds-import-actions">
+              <button type="button" class="btn btn-outline btn-sm" id="btn-download-mold-template-csv">
+                Modelo Padrão (.csv)
+              </button>
+              <button type="button" class="btn btn-outline btn-sm" id="btn-download-mold-template-xlsx">
+                Modelo Padrão (.xlsx)
+              </button>
+              <label class="btn btn-primary btn-sm file-upload-btn">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                  <polyline points="17 8 12 3 7 8"/>
+                  <line x1="12" y1="3" x2="12" y2="15"/>
+                </svg>
+                <span>Importar .CSV / .XLSX</span>
+                <input type="file" id="input-import-molds" accept=".csv,.xlsx,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden />
+              </label>
+            </div>
+          </div>
+
+          <!-- Quick Count Cards -->
+          <div class="molds-kpi-grid">
+            <div class="mold-stat-card">
+              <span class="mold-stat-label">Total de Moldes</span>
+              <strong class="mold-stat-val" id="mold-stat-total">0</strong>
+            </div>
+            <div class="mold-stat-card mold-stat-yes">
+              <span class="mold-stat-label">Reprocessáveis (Sim)</span>
+              <strong class="mold-stat-val" id="mold-stat-yes">0</strong>
+            </div>
+            <div class="mold-stat-card mold-stat-no">
+              <span class="mold-stat-label">Não Reprocessáveis (Não)</span>
+              <strong class="mold-stat-val" id="mold-stat-no">0</strong>
+            </div>
+            <div class="mold-stat-card mold-stat-pending">
+              <span class="mold-stat-label">Pendente de Análise (Vazio)</span>
+              <strong class="mold-stat-val" id="mold-stat-pending">0</strong>
+            </div>
+          </div>
+
+          <!-- Search & Filter Bar for Molds -->
+          <div class="molds-filter-bar">
+            <div class="filter-group filter-search-grow">
+              <label for="mold-search">Pesquisar Molde</label>
+              <input
+                type="search"
+                id="mold-search"
+                class="form-control"
+                placeholder="Buscar por N_PSMM, Codigo_Peca, Descricao_Molde ou Codigo_Material..."
+              />
+            </div>
+            <div class="filter-group">
+              <label for="mold-filter-galho">Tipo de Galho</label>
+              <select id="mold-filter-galho" class="form-control">
+                <option value="all">Todos os Tipos</option>
+              </select>
+            </div>
+            <div class="filter-group">
+              <label for="mold-filter-status">Status Reprocessável</label>
+              <select id="mold-filter-status" class="form-control">
+                <option value="all">Todos</option>
+                <option value="Sim">Sim (Reprocessável)</option>
+                <option value="Não">Não (Não Reprocessável)</option>
+                <option value="Pendente">Pendente de Análise</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Molds Table -->
+          <div class="table-responsive">
+            <table class="data-table" id="molds-table">
+              <thead>
+                <tr>
+                  <th>N_PSMM</th>
+                  <th>Codigo_Peca</th>
+                  <th>Descricao_Molde</th>
+                  <th>Codigo_Material</th>
+                  <th>Tipo_Galho</th>
+                  <th>Reprocessavel</th>
+                </tr>
+              </thead>
+              <tbody id="molds-table-body">
+                <!-- Rendered by JS -->
+              </tbody>
+            </table>
+          </div>
+        </article>
+      </section>
+
+      <!-- TAB 4: RASTREABILIDADE & HISTÓRICO -->
+      <section id="sup-tab-trace" class="sup-tab-panel" hidden>
+        <!-- Rendered entirely by supervisor.js renderTraceabilityTab() -->
+      </section>
+    </main>
+
+    <!-- NEW: Quality View -->
+    <main id="view-quality" class="main-container quality-view" hidden></main>
+
+    <!-- NEW: Logistics View -->
+    <main id="view-logistics" class="main-container logistics-view" hidden></main>
+
+    <!-- NEW: Moretto View -->
+    <main id="view-moretto" class="main-container moretto-view" hidden></main>
+  </div>
+
+  <!-- Interactive Chart Tooltip -->
+  <div id="chart-tooltip" class="chart-tooltip" hidden></div>
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <!-- Scripts (works both over HTTP and file:// without CORS blocks) -->
+  <script defer src="js/constants.js"></script>
+  <script defer src="js/xlsx-utils.js"></script>
+  <script defer src="js/db.js"></script>
+  <script defer src="js/charts.js"></script>
+  <script defer src="js/operator.js"></script>
+  <script defer src="js/quality.js"></script>
+  <script defer src="js/logistics.js"></script>
+  <script defer src="js/moretto.js"></script>
+  <script defer src="js/supervisor.js"></script>
+  <script defer src="js/app.js"></script>
+</body>
+</html>
